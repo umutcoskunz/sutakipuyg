@@ -1,0 +1,50 @@
+CREATE DATABASE IF NOT EXISTS water_tracker
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE water_tracker;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  first_name VARCHAR(50) NOT NULL,
+  last_name VARCHAR(50) NOT NULL,
+  email VARCHAR(120) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  age TINYINT UNSIGNED NULL,
+  weight DECIMAL(5,2) NULL,
+  height_cm DECIMAL(5,2) NULL,
+  gender ENUM('male', 'female', 'other', 'prefer_not_to_say') NULL,
+  activity_level ENUM('low', 'medium', 'high') NOT NULL DEFAULT 'low',
+  daily_goal_ml INT UNSIGNED NOT NULL DEFAULT 2500,
+  wake_up_time TIME NOT NULL DEFAULT '08:00:00',
+  sleep_time TIME NOT NULL DEFAULT '23:00:00',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS water_logs (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  amount_ml INT UNSIGNED NOT NULL,
+  logged_at DATETIME NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_water_logs_user
+    FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE CASCADE,
+  INDEX idx_water_logs_user_date (user_id, logged_at)
+);
+
+CREATE TABLE IF NOT EXISTS reminder_settings (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL UNIQUE,
+  notifications_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  reminder_interval_minutes INT UNSIGNED NULL,
+  start_time TIME NOT NULL DEFAULT '08:00:00',
+  end_time TIME NOT NULL DEFAULT '23:00:00',
+  custom_times_json JSON NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_reminder_settings_user
+    FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE CASCADE
+);
